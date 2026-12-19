@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Pacientes</h1>
+  <a class="btn btn-success" href="{{ url_for('recepcion.paciente_nuevo') }}">Nuevo paciente</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col"><input class="form-control" name="q" value="{{ q }}" placeholder="Documento, nombres o apellidos"></div>
+  <div class="col-auto"><button class="btn btn-outline-success">Buscar</button></div>
+</form>
+<table class="table table-sm table-striped bg-white align-middle">
+  <thead><tr><th>Documento</th><th>Nombre</th><th>Categoría</th><th>Teléfonos</th><th></th></tr></thead>
+  <tbody>
+  {% for f in filas %}
+  <tr><td>{{ f.documento }}</td><td>{{ f.apellidos }}, {{ f.nombres }}</td><td>{{ f.categoria }}</td><td>{{ f.telefonos }}</td>
+    <td class="text-end">
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('recepcion.paciente_editar', documento=f.documento) }}">Editar</a>
+      <a class="btn btn-sm btn-outline-success" href="{{ url_for('recepcion.citas', documento=f.documento) }}">Citas</a>
+    </td></tr>
+  {% else %}<tr><td colspan="5" class="text-center text-muted">Sin resultados.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

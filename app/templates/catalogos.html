@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="h4 mb-3">{{ c.titulo }}</h1>
+<form method="post" action="{{ url_for('admin.catalogo_crear', cat=cat) }}" class="card card-body shadow-sm mb-4">{{ csrf_input() }}
+  <h2 class="h6">Nuevo registro</h2>
+  <div class="row g-2">
+    {% for k, etiqueta, tipo, opciones in c.campos %}
+    <div class="col-md-3"><label class="form-label">{{ etiqueta }}</label>
+      {% if tipo == 'select' %}<select class="form-select" name="{{ k }}">{% for o in opciones %}<option>{{ o }}</option>{% endfor %}</select>
+      {% else %}<input class="form-control" type="{{ tipo }}" {{ 'step=0.01 min=0' if tipo == 'number' }} name="{{ k }}" required>{% endif %}</div>
+    {% endfor %}
+    <div class="col-auto d-flex align-items-end"><button class="btn btn-success">Crear</button></div>
+  </div>
+</form>
+<table class="table table-sm bg-white align-middle">
+  <thead><tr><th>#</th>{% for k, etiqueta, t, o in c.campos %}<th>{{ etiqueta }}</th>{% endfor %}<th>Activo</th><th></th></tr></thead>
+  <tbody>{% for f in filas %}{% set rid = f[c.pk] %}{% set fid = 'r' ~ rid %}
+  <tr><td>{{ rid }}
+      <form id="{{ fid }}" method="post" action="{{ url_for('admin.catalogo_guardar', cat=cat, id_reg=rid) }}">{{ csrf_input() }}</form></td>
+    {% for k, etiqueta, tipo, opciones in c.campos %}
+    <td>{% if tipo == 'select' %}<select form="{{ fid }}" class="form-select form-select-sm" name="{{ k }}">{% for o in opciones %}<option {{ 'selected' if f[k] == o }}>{{ o }}</option>{% endfor %}</select>
+        {% else %}<input form="{{ fid }}" class="form-control form-control-sm" type="{{ tipo }}" {{ 'step=0.01 min=0' if tipo == 'number' }} name="{{ k }}" value="{{ f[k] }}" required>{% endif %}</td>
+    {% endfor %}
+    <td><input form="{{ fid }}" class="form-check-input" type="checkbox" name="activo" {{ 'checked' if f.activo }}></td>
+    <td class="text-nowrap"><button form="{{ fid }}" class="btn btn-sm btn-success">Guardar</button>
+      <button form="{{ fid }}" class="btn btn-sm btn-outline-danger" formaction="{{ url_for('admin.catalogo_eliminar', cat=cat, id_reg=rid) }}" formnovalidate
+              onclick="return confirm('¿Eliminar este registro?')">Eliminar</button></td></tr>
+  {% endfor %}</tbody>
+</table>
+<p class="text-muted small">Un registro que ya está en uso no se puede eliminar; desactívelo para que deje de ofrecerse.</p>
+{% endblock %}

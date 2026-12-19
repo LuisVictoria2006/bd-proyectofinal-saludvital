@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import campo %}
+{% block contenido %}
+<h1 class="h4 mb-3">{{ 'Nuevo médico' if nuevo else 'Médico ' ~ m.nombres ~ ' ' ~ m.apellidos }}</h1>
+<form method="post" class="card card-body shadow-sm mb-4">{{ csrf_input() }}
+  <div class="row">
+    <div class="col-md-3">{{ campo('documento', 'Documento', m.documento, req=True, extra=('' if nuevo else 'readonly')) }}</div>
+    <div class="col-md-3">{{ campo('nombres', 'Nombres', m.nombres, req=True) }}</div>
+    <div class="col-md-3">{{ campo('apellidos', 'Apellidos', m.apellidos, req=True) }}</div>
+    <div class="col-md-3">{{ campo('correo', 'Correo', m.correo, 'email') }}</div>
+    <div class="col-md-3">{{ campo('registro_medico', 'Registro médico', m.registro_medico, req=True) }}</div>
+    <div class="col-md-3">{{ campo('ejerce_desde', 'Ejerce desde', m.ejerce_desde, 'date', True) }}</div>
+  </div>
+  <label class="form-label">Especialidades (al menos una)</label>
+  <div class="mb-3">{% for e in especialidades %}
+    <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="esp" value="{{ e.id_especialidad }}" id="e{{ e.id_especialidad }}" {{ 'checked' if e.id_especialidad in sel }}>
+      <label class="form-check-label" for="e{{ e.id_especialidad }}">{{ e.nombre }}</label></div>{% endfor %}</div>
+  <div><button class="btn btn-success">Guardar</button> <a class="btn btn-link" href="{{ url_for('admin.medicos') }}">Volver</a></div>
+</form>
+{% if not nuevo %}
+<h2 class="h5">Horarios</h2>
+<form method="post" action="{{ url_for('admin.horario_agregar', documento=m.documento) }}" class="row g-2 mb-3">{{ csrf_input() }}
+  <div class="col-md-3"><select class="form-select" name="dia">{% for n, d in DIAS.items() %}<option value="{{ n }}">{{ d }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><input class="form-control" type="time" name="inicio" required></div>
+  <div class="col-md-2"><input class="form-control" type="time" name="fin" required></div>
+  <div class="col-auto"><button class="btn btn-outline-success">Agregar franja</button></div>
+</form>
+<table class="table table-sm bg-white"><thead><tr><th>Día</th><th>Inicio</th><th>Fin</th><th></th></tr></thead>
+  <tbody>{% for h in franjas %}
+  <tr><td>{{ DIAS[h.dia_semana] }}</td><td>{{ h.hora_inicio|hm }}</td><td>{{ h.hora_fin|hm }}</td>
+    <td><form method="post" action="{{ url_for('admin.horario_eliminar', documento=m.documento) }}">{{ csrf_input() }}
+      <input type="hidden" name="dia" value="{{ h.dia_semana }}"><input type="hidden" name="inicio" value="{{ h.hora_inicio|hm }}">
+      <button class="btn btn-sm btn-outline-danger">Quitar</button></form></td></tr>
+  {% else %}<tr><td colspan="4" class="text-muted">Sin horarios definidos.</td></tr>{% endfor %}</tbody></table>
+{% endif %}
+{% endblock %}

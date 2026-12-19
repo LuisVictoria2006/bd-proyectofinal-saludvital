@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="h4 mb-1">Tarifas de consulta</h1>
+<p class="text-muted">Al cambiar una tarifa, las facturas ya emitidas conservan su valor anterior.</p>
+<table class="table bg-white align-middle">
+  <thead><tr><th>Tipo</th><th>Costo vigente</th><th></th></tr></thead>
+  <tbody>{% for f in filas %}
+  <tr><td>{{ f.nombre }}
+      <form id="t{{ f.id_tipo }}" method="post" action="{{ url_for('admin.tarifa_guardar', id_tipo=f.id_tipo) }}">{{ csrf_input() }}</form></td>
+    <td style="max-width:220px"><input form="t{{ f.id_tipo }}" class="form-control" type="number" step="0.01" min="0" name="costo" value="{{ f.costo_vigente }}" required></td>
+    <td><button form="t{{ f.id_tipo }}" class="btn btn-success btn-sm">Guardar</button></td></tr>
+  {% endfor %}</tbody>
+</table>
+{% endblock %}

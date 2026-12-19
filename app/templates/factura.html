@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Factura N.º {{ f.num_factura }} {{ badge(f.estado) }}</h1>
+  <a href="{{ url_for('recepcion.facturas') }}">← Volver</a>
+</div>
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <p class="mb-2"><strong>{{ f.paciente }}</strong> ({{ f.documento_paciente }}) · {{ f.fecha_emision.strftime('%Y-%m-%d %H:%M') }}</p>
+  <table class="table table-sm mb-0">
+    <tr><td>Consulta {{ f.tipo }}</td><td class="text-end">{{ f.valor_consulta|cop }}</td></tr>
+    {% for s in servicios %}<tr><td>{{ s.nombre }} × {{ s.cantidad }} <small class="text-muted">{{ s.fecha_hora.strftime('%Y-%m-%d %H:%M') }}</small></td><td class="text-end">{{ s.valor_cobrado|cop }}</td></tr>{% endfor %}
+    <tr class="table-light"><td>Subtotal</td><td class="text-end">{{ f.subtotal|cop }}</td></tr>
+    <tr><td>Descuento ({{ f.descuento }}%)</td><td class="text-end">− {{ (f.subtotal - f.total)|cop }}</td></tr>
+    <tr class="fw-bold"><td>Total</td><td class="text-end">{{ f.total|cop }}</td></tr>
+    <tr><td>Pagado</td><td class="text-end">{{ f.pagado|cop }}</td></tr>
+    <tr class="fw-bold"><td>Saldo pendiente</td><td class="text-end">{{ f.saldo|cop }}</td></tr>
+  </table>
+</div></div>
+{% if pagos %}<h2 class="h6">Pagos</h2>
+<table class="table table-sm bg-white"><tbody>
+  {% for p in pagos %}<tr><td>{{ p.fecha.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ p.metodo }}</td><td class="text-end">{{ p.valor|cop }}</td></tr>{% endfor %}
+</tbody></table>{% endif %}
+{% if f.estado != 'PAGADA' %}
+<div class="row g-3">
+  <div class="col-md-8"><form method="post" action="{{ url_for('recepcion.factura_pagar', num=f.num_factura) }}" class="card card-body shadow-sm">{{ csrf_input() }}
+    <h2 class="h6">Registrar pago</h2>
+    <div class="row g-2">
+      <div class="col-md-5"><input class="form-control" type="number" step="0.01" name="valor" value="{{ f.saldo }}" required></div>
+      <div class="col-md-4"><select class="form-select" name="metodo" required>
+        <option>EFECTIVO</option><option>TARJETA</option><option>TRANSFERENCIA</option></select></div>
+      <div class="col-auto"><button class="btn btn-success">Pagar</button></div>
+    </div></form></div>
+  {% if f.estado == 'PENDIENTE' %}
+  <div class="col-md-4"><form method="post" action="{{ url_for('recepcion.factura_deuda', num=f.num_factura) }}" class="card card-body shadow-sm">{{ csrf_input() }}
+    <h2 class="h6">El paciente se retira sin pagar</h2>
+    <button class="btn btn-outline-danger">Registrar deuda</button></form></div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

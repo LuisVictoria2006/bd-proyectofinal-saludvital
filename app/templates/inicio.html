@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="h4 mb-3">Bienvenido, {{ session.nombre }}</h1>
+<div class="row g-3">
+  {% for texto, endpoint, kw, hus in menu %}
+  <div class="col-md-6 col-lg-4">
+    <a class="card h-100 text-decoration-none shadow-sm" href="{{ url_for(endpoint, **kw) }}">
+      <div class="card-body"><h2 class="h6 text-success">{{ texto }}</h2><small class="text-muted">{{ hus }}</small></div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

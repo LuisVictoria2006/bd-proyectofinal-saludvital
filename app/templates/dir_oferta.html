@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="h4 mb-3">Oferta del centro</h1>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <h2 class="h5">Servicios adicionales</h2>
+    <form class="row g-2 mb-2" method="get">
+      <div class="col-md-6"><select class="form-select form-select-sm" name="tipo"><option value="">Todos los tipos</option>
+        {% for t in tipos %}<option {{ 'selected' if tipo == t }}>{{ t }}</option>{% endfor %}</select></div>
+      {% if esp %}<input type="hidden" name="especialidad" value="{{ esp }}">{% endif %}
+      <div class="col-auto"><button class="btn btn-sm btn-outline-success">Filtrar</button></div>
+    </form>
+    <table class="table table-sm bg-white"><thead><tr><th>Servicio</th><th>Tipo</th><th class="text-end">Costo</th><th>Estado</th></tr></thead>
+      <tbody>{% for s in servicios %}<tr><td>{{ s.nombre }}</td><td>{{ s.tipo }}</td><td class="text-end">{{ s.costo_unitario|cop }}</td><td>{{ 'Activo' if s.activo else 'Inactivo' }}</td></tr>{% endfor %}</tbody></table>
+  </div>
+  <div class="col-lg-5">
+    <h2 class="h5">Especialidades médicas</h2>
+    <form class="row g-2 mb-2" method="get">
+      {% if tipo %}<input type="hidden" name="tipo" value="{{ tipo }}">{% endif %}
+      <div class="col-md-8"><select class="form-select form-select-sm" name="especialidad"><option value="">Todas</option>
+        {% for e in todas %}<option value="{{ e.id_especialidad }}" {{ 'selected' if esp == e.id_especialidad }}>{{ e.nombre }}</option>{% endfor %}</select></div>
+      <div class="col-auto"><button class="btn btn-sm btn-outline-success">Filtrar</button></div>
+    </form>
+    <table class="table table-sm bg-white"><thead><tr><th>Especialidad</th><th>Estado</th><th class="text-end">Médicos</th></tr></thead>
+      <tbody>{% for e in especialidades %}<tr><td>{{ e.nombre }}</td><td>{{ 'Activa' if e.activo else 'Inactiva' }}</td><td class="text-end">{{ e.medicos }}</td></tr>{% endfor %}</tbody></table>
+  </div>
+</div>
+{% endblock %}

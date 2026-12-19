@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="h4 mb-3">Ingresos mensuales por servicios adicionales</h1>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-3"><select class="form-select" name="mes">
+    {% for n, nombre in [(1,'Enero'),(2,'Febrero'),(3,'Marzo'),(4,'Abril'),(5,'Mayo'),(6,'Junio'),(7,'Julio'),(8,'Agosto'),(9,'Septiembre'),(10,'Octubre'),(11,'Noviembre'),(12,'Diciembre')] %}
+    <option value="{{ n }}" {{ 'selected' if mes == n }}>{{ nombre }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><input class="form-control" type="number" name="anio" value="{{ anio }}" min="2000" max="2100"></div>
+  <div class="col-auto"><button class="btn btn-success">Consultar</button></div>
+</form>
+<table class="table bg-white">
+  <thead><tr><th>Tipo de servicio</th><th class="text-end">Cargos</th><th class="text-end">Unidades</th><th class="text-end">Valor bruto</th><th class="text-end">Total con descuento</th></tr></thead>
+  <tbody>{% for f in filas %}<tr><td>{{ f.tipo }}</td><td class="text-end">{{ f.cargos }}</td><td class="text-end">{{ f.unidades }}</td><td class="text-end">{{ f.bruto|cop }}</td><td class="text-end">{{ f.neto|cop }}</td></tr>
+  {% else %}<tr><td colspan="5" class="text-center text-muted">Sin ingresos facturados en ese mes.</td></tr>{% endfor %}</tbody>
+  {% if filas %}<tfoot><tr class="fw-bold"><td>Total</td><td class="text-end">{{ total.cargos }}</td><td></td><td class="text-end">{{ total.bruto|cop }}</td><td class="text-end">{{ total.neto|cop }}</td></tr></tfoot>{% endif %}
+</table>
+<p class="text-muted small">Solo incluye servicios de consultas ya facturadas.</p>
+{% endblock %}

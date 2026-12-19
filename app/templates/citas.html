@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block contenido %}
+<h1 class="h4 mb-3">Citas de un paciente</h1>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-5"><input class="form-control" name="documento" value="{{ doc }}" placeholder="Documento del paciente" required></div>
+  <div class="col-auto"><button class="btn btn-success">Buscar</button></div>
+</form>
+{% if pac %}
+  <p><strong>{{ pac.nombre }}</strong> · {{ pac.categoria }}</p>
+  {% if deuda > 0 %}<div class="alert alert-danger">Deuda pendiente: <strong>{{ deuda|cop }}</strong></div>{% endif %}
+  <table class="table table-sm bg-white align-middle">
+    <thead><tr><th>Fecha</th><th>Hora</th><th>Médico</th><th>Tipo</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody>
+    {% for f in filas %}
+    <tr><td>{{ f.fecha }}</td><td>{{ f.hora_inicio|hm }}</td><td>{{ f.medico }}</td><td>{{ f.tipo }}</td>
+      <td>{{ badge(f.estado) }}{% if f.motivo_cancelacion %}<br><small class="text-muted">{{ f.motivo_cancelacion }}</small>{% endif %}</td>
+      <td>
+      {% if f.estado == 'PROGRAMADA' %}
+        <form method="post" action="{{ url_for('recepcion.cita_llegada', id_atencion=f.id_atencion) }}" class="d-inline">{{ csrf_input() }}
+          <input type="hidden" name="documento" value="{{ doc }}"><button class="btn btn-sm btn-success">Registrar llegada</button></form>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('recepcion.cita_reprogramar', id_atencion=f.id_atencion) }}">Reprogramar</a>
+        <form method="post" action="{{ url_for('recepcion.cita_cancelar', id_atencion=f.id_atencion) }}" class="d-inline-flex gap-1">{{ csrf_input() }}
+          <input type="hidden" name="documento" value="{{ doc }}">
+          <input class="form-control form-control-sm" name="motivo" placeholder="Motivo" required style="width:150px">
+          <button class="btn btn-sm btn-outline-danger">Cancelar</button></form>
+      {% endif %}
+      </td></tr>
+    {% else %}<tr><td colspan="6" class="text-center text-muted">El paciente no tiene citas.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% endblock %}

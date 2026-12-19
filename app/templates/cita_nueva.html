@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="h4 mb-1">Agendar cita</h1>
+<p class="text-muted">Médico: <strong>{{ nombre_medico }}</strong> · Fecha: <strong>{{ fecha }}</strong></p>
+{% if horas %}
+<form method="post" class="card card-body shadow-sm">{{ csrf_input() }}
+  <input type="hidden" name="medico" value="{{ medico }}"><input type="hidden" name="fecha" value="{{ fecha }}">
+  <div class="row">
+    <div class="col-md-4 mb-3"><label class="form-label">Documento del paciente</label>
+      <input class="form-control" name="documento" value="{{ request.form.documento }}" required autofocus></div>
+    <div class="col-md-4 mb-3"><label class="form-label">Tipo de consulta</label>
+      <select class="form-select" name="tipo" required>{% for t in tipos %}<option value="{{ t.id_tipo }}">{{ t.nombre }}</option>{% endfor %}</select></div>
+    <div class="col-md-4 mb-3"><label class="form-label">Hora</label>
+      <select class="form-select" name="hora" required>{% for h in horas %}<option>{{ h }}</option>{% endfor %}</select></div>
+  </div>
+  <div><button class="btn btn-success">Agendar</button>
+    <a class="btn btn-link" href="{{ url_for('recepcion.agenda') }}">Volver</a></div>
+</form>
+{% else %}<div class="alert alert-warning">Ese médico no tiene horas libres en esa fecha.</div>
+<a href="{{ url_for('recepcion.agenda') }}">Volver</a>{% endif %}
+{% endblock %}

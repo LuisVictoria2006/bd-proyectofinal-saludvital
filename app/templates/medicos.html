@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Médicos</h1>
+  <a class="btn btn-success" href="{{ url_for('admin.medico_nuevo') }}">Nuevo médico</a>
+</div>
+<table class="table table-sm table-striped bg-white align-middle">
+  <thead><tr><th>Documento</th><th>Nombre</th><th>Registro</th><th>Especialidades</th><th>Franjas</th><th></th></tr></thead>
+  <tbody>{% for f in filas %}
+  <tr><td>{{ f.documento }}</td><td>{{ f.nombre }}</td><td>{{ f.registro_medico }}</td><td>{{ f.especialidades }}</td><td>{{ f.franjas }}</td>
+    <td><a class="btn btn-sm btn-outline-success" href="{{ url_for('admin.medico_editar', documento=f.documento) }}">Editar / horarios</a></td></tr>
+  {% endfor %}</tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% macro campo(name, label, value='', type='text', req=False, extra='') -%}
+<div class="mb-3">
+  <label class="form-label" for="{{ name }}">{{ label }}</label>
+  <input class="form-control" id="{{ name }}" name="{{ name }}" type="{{ type }}"
+         value="{{ value if value is not none else '' }}" {{ 'required' if req }} {{ extra|safe }}>
+</div>
+{%- endmacro %}
+{% macro badge(e) -%}
+<span class="badge text-bg-{{ {'PROGRAMADA':'primary','EN_CURSO':'warning','FINALIZADA':'success','CANCELADA':'secondary','NO_ASISTIO':'dark','PAGADA':'success','EN_DEUDA':'danger','PENDIENTE':'warning'}.get(e,'light') }}">{{ e }}</span>
+{%- endmacro %}

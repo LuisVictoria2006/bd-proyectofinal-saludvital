@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="h4 mb-3">Consultas en curso</h1>
+{% for f in filas %}
+<div class="card mb-3 shadow-sm"><div class="card-body">
+  <div class="d-flex justify-content-between flex-wrap">
+    <div><strong>{{ f.paciente }}</strong> ({{ f.documento }}) · {{ f.tipo }} · {{ f.modalidad }}<br>
+      <small class="text-muted">{{ f.fecha }} {{ f.hora_inicio|hm }} · Dr(a). {{ f.medico }} · {{ f.cargos }} servicios cargados</small></div>
+    <form method="post" action="{{ url_for('recepcion.cuenta_facturar', id_atencion=f.id_atencion) }}">{{ csrf_input() }}
+      <button class="btn btn-success">Finalizar y facturar</button></form>
+  </div>
+  <form method="post" action="{{ url_for('recepcion.cuenta_servicio', id_atencion=f.id_atencion) }}" class="row g-2 mt-2">{{ csrf_input() }}
+    <div class="col-md-6"><select class="form-select form-select-sm" name="id_servicio" required>
+      {% for s in servicios %}<option value="{{ s.id_servicio }}">{{ s.nombre }} — {{ s.costo_unitario|cop }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><input class="form-control form-control-sm" type="number" name="cantidad" value="1" min="1"></div>
+    <div class="col-auto"><button class="btn btn-sm btn-outline-success">Cargar servicio</button></div>
+  </form>
+</div></div>
+{% else %}<p class="text-muted">No hay consultas en curso.</p>{% endfor %}
+{% endblock %}

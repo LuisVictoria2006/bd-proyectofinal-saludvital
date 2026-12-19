@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="h4 mb-3">Atención sin cita (turno)</h1>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-5"><select class="form-select" name="especialidad">
+    <option value="">Todas las especialidades</option>
+    {% for e in especialidades %}<option value="{{ e.id_especialidad }}" {{ 'selected' if esp == e.id_especialidad }}>{{ e.nombre }}</option>{% endfor %}
+  </select></div>
+  <div class="col-auto"><button class="btn btn-outline-success">Ver médicos disponibles ahora</button></div>
+</form>
+{% if disponibles %}
+<form method="post" class="card card-body shadow-sm">{{ csrf_input() }}
+  <div class="row">
+    <div class="col-md-4 mb-3"><label class="form-label">Documento del paciente</label>
+      <input class="form-control" name="documento" required></div>
+    <div class="col-md-4 mb-3"><label class="form-label">Tipo de consulta</label>
+      <select class="form-select" name="tipo" required>{% for t in tipos %}<option value="{{ t.id_tipo }}">{{ t.nombre }}</option>{% endfor %}</select></div>
+    <div class="col-md-4 mb-3"><label class="form-label">Médico disponible</label>
+      <select class="form-select" name="medico" required>
+        {% for m in disponibles %}<option value="{{ m.documento }}">{{ m.nombre }} — {{ m.especialidades }}</option>{% endfor %}
+      </select></div>
+  </div>
+  <div><button class="btn btn-success">Asignar turno</button></div>
+</form>
+{% else %}<div class="alert alert-warning">No hay médicos disponibles en este momento (fuera de horario u ocupados).</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block contenido %}
+<h1 class="h4 mb-3">Facturas</h1>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-3"><select class="form-select" name="estado">
+    <option value="">Todos los estados</option>
+    {% for e in ['PENDIENTE','PAGADA','EN_DEUDA'] %}<option {{ 'selected' if estado == e }}>{{ e }}</option>{% endfor %}</select></div>
+  <div class="col-auto"><button class="btn btn-outline-success">Filtrar</button></div>
+</form>
+<table class="table table-sm table-striped bg-white align-middle">
+  <thead><tr><th>N.º</th><th>Fecha</th><th>Paciente</th><th class="text-end">Total</th><th class="text-end">Pagado</th><th class="text-end">Saldo</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+  {% for f in filas %}
+  <tr><td>{{ f.num_factura }}</td><td>{{ f.fecha_emision.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ f.paciente }}</td>
+    <td class="text-end">{{ f.total|cop }}</td><td class="text-end">{{ f.pagado|cop }}</td><td class="text-end">{{ f.saldo|cop }}</td>
+    <td>{{ badge(f.estado) }}</td><td><a class="btn btn-sm btn-outline-success" href="{{ url_for('recepcion.factura', num=f.num_factura) }}">Ver</a></td></tr>
+  {% else %}<tr><td colspan="8" class="text-center text-muted">Sin facturas.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

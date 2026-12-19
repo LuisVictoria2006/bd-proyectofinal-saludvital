@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import campo %}
+{% block contenido %}
+<h1 class="h4 mb-3">{{ 'Editar paciente' if editando else 'Nuevo paciente' }}</h1>
+<form method="post" class="card card-body shadow-sm">{{ csrf_input() }}
+  <div class="row">
+    <div class="col-md-4">{{ campo('documento', 'Documento', p.documento, req=True, extra=('readonly' if editando else '')) }}</div>
+    <div class="col-md-4">{{ campo('nombres', 'Nombres', p.nombres, req=True) }}</div>
+    <div class="col-md-4">{{ campo('apellidos', 'Apellidos', p.apellidos, req=True) }}</div>
+    <div class="col-md-4">{{ campo('fecha_nacimiento', 'Fecha de nacimiento', p.fecha_nacimiento, 'date', True) }}</div>
+    <div class="col-md-4">{{ campo('calle_carrera', 'Dirección (calle/carrera)', p.calle_carrera, req=True) }}</div>
+    <div class="col-md-4">{{ campo('barrio', 'Barrio', p.barrio) }}</div>
+    <div class="col-md-4">{{ campo('ciudad', 'Ciudad', p.ciudad, req=True) }}</div>
+    <div class="col-md-4">{{ campo('correo', 'Correo', p.correo, 'email') }}</div>
+    <div class="col-md-4">{{ campo('telefonos', 'Teléfonos (separados por coma)', tel, req=True) }}</div>
+    <div class="col-md-4">{{ campo('documento_responsable', 'Documento del responsable (opcional)', p.documento_responsable) }}</div>
+    <div class="col-md-4">{{ campo('parentesco', 'Parentesco (si hay responsable)', p.parentesco) }}</div>
+    <div class="col-md-4 mb-3">
+      <label class="form-label" for="categoria">Categoría</label>
+      <select class="form-select" id="categoria" name="categoria" required>
+        <option value="">Seleccione…</option>
+        {% for c in ['AFILIADO','PARTICULAR','CONVENIO'] %}<option value="{{ c }}" {{ 'selected' if p.categoria == c }}>{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div id="bloque-AFILIADO" class="row border rounded p-2 mb-3 d-none">
+    <div class="col-md-6 mb-2"><label class="form-label">Aseguradora</label>
+      <select class="form-select" name="id_aseguradora">
+        <option value="">Seleccione…</option>
+        {% for a in aseguradoras %}<option value="{{ a.id_aseguradora }}" {{ 'selected' if p.id_aseguradora|string == a.id_aseguradora|string }}>{{ a.nombre }}</option>{% endfor %}
+      </select></div>
+    <div class="col-md-6">{{ campo('numero_afiliacion', 'Número de afiliación', p.numero_afiliacion) }}</div>
+  </div>
+  <div id="bloque-CONVENIO" class="row border rounded p-2 mb-3 d-none">
+    <div class="col-md-6 mb-2"><label class="form-label">Empresa con convenio</label>
+      <select class="form-select" name="nit_empresa">
+        <option value="">Seleccione…</option>
+        {% for e in empresas %}<option value="{{ e.nit }}" {{ 'selected' if p.nit_empresa == e.nit }}>{{ e.nombre }}</option>{% endfor %}
+      </select></div>
+    <div class="col-md-6">{{ campo('codigo_beneficiario', 'Código de beneficiario', p.codigo_beneficiario) }}</div>
+  </div>
+  <div><button class="btn btn-success">Guardar</button>
+    <a class="btn btn-link" href="{{ url_for('recepcion.pacientes') }}">Cancelar</a></div>
+</form>
+<script>
+  const sel = document.getElementById('categoria');
+  function mostrar() {
+    ['AFILIADO','CONVENIO'].forEach(c =>
+      document.getElementById('bloque-' + c).classList.toggle('d-none', sel.value !== c));
+  }
+  sel.addEventListener('change', mostrar); mostrar();
+</script>
+{% endblock %}

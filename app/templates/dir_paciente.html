@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block contenido %}
+<h1 class="h4 mb-3">Informe de citas de un paciente</h1>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-3"><input class="form-control" name="documento" value="{{ doc }}" placeholder="N.º de identificación" required></div>
+  <div class="col-md-2"><input class="form-control" type="date" name="desde" value="{{ desde or '' }}"></div>
+  <div class="col-md-2"><input class="form-control" type="date" name="hasta" value="{{ hasta or '' }}"></div>
+  <div class="col-auto"><button class="btn btn-success">Consultar</button></div>
+</form>
+{% if pac %}
+<p><strong>{{ pac.nombre }}</strong> · {{ pac.categoria }} · {{ filas|length }} citas</p>
+<table class="table table-sm table-striped bg-white">
+  <thead><tr><th>Fecha</th><th>Hora</th><th>Médico</th><th>Tipo de consulta</th><th>Estado</th></tr></thead>
+  <tbody>{% for f in filas %}<tr><td>{{ f.fecha }}</td><td>{{ f.hora_inicio|hm }}</td><td>{{ f.medico }}</td><td>{{ f.tipo }}</td><td>{{ badge(f.estado) }}</td></tr>
+  {% else %}<tr><td colspan="5" class="text-center text-muted">Sin citas en ese rango.</td></tr>{% endfor %}</tbody>
+</table>
+{% endif %}
+{% endblock %}
